@@ -1,0 +1,122 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.plugin.compose'
+    id 'org.jetbrains.kotlin.plugin.serialization'
+}
+
+android {
+    namespace = 'com.asmodeus.dialer'
+    compileSdk = 37
+    buildToolsVersion = '36.0.0'
+
+    defaultConfig {
+        applicationId = "com.asmodeus.dialer"
+        minSdk = 31
+        targetSdk = 35
+        versionCode = 1
+        versionName = "1.0.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        release {
+            def propsFile = new File("/home/vlad/.android-keys/ni-dialer-signing.properties")
+            def localPropsFile = rootProject.file("keystore.properties")
+            def targetFile = localPropsFile.exists() ? localPropsFile : (propsFile.exists() ? propsFile : null)
+            if (targetFile != null) {
+                def props = new Properties()
+                targetFile.withInputStream { props.load(it) }
+                storeFile file(props.getProperty("storeFile"))
+                storePassword props.getProperty("storePassword")
+                keyAlias props.getProperty("keyAlias")
+                keyPassword props.getProperty("keyPassword")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (signingConfigs.release.storeFile != null) {
+                signingConfig signingConfigs.release
+            }
+        }
+        debug {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    kotlin {
+        compilerOptions {
+            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+            freeCompilerArgs.addAll(
+                "-opt-in=androidx.compose.material3.ExperimentalMaterial3Api"
+            )
+        }
+    }
+
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+
+    packaging {
+        jniLibs {
+            keepDebugSymbols += "**/*.so"
+            excludes += ["**/x86/**", "**/x86_64/**"]
+        }
+        resources {
+            excludes += [
+                "org/bouncycastle/pqc/**",
+                "org/bouncycastle/x509/CertPathReviewerMessages*",
+                "org/bouncycastle/pkix/CertPathReviewerMessages*",
+                "META-INF/LICENSE*",
+                "META-INF/NOTICE*"
+            ]
+        }
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+    implementation project(':jemrec')
+
+    // Haze 2.2.0 (Click Liquid Glass Bottom Navbar)
+    implementation 'dev.chrisbanes.haze:haze:2.2.0'
+    implementation 'dev.chrisbanes.haze:haze-blur:2.2.0'
+    implementation 'dev.chrisbanes.haze:haze-glass:2.2.0'
+    implementation 'dev.chrisbanes.haze:haze-glass-material3:2.2.0'
+
+    // Jetpack Compose + Material 3 (aligned with JemRec)
+    implementation platform('androidx.compose:compose-bom:2026.11.01')
+    implementation 'androidx.compose.ui:ui'
+    implementation 'androidx.compose.ui:ui-graphics'
+    implementation 'androidx.compose.foundation:foundation'
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.compose.material:material-icons-extended'
+    implementation 'androidx.activity:activity-compose:1.13.0'
+
+    // Lifecycle & WorkManager
+    implementation 'androidx.core:core-ktx:1.19.1'
+    implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.11.0'
+    implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.11.0'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0'
+    implementation 'androidx.work:work-runtime-ktx:2.12.0'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0'
+
+    // Approved debug leak detection & unit testing
+    debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.14'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0'
+}
