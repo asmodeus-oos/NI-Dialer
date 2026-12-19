@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420" fill="none">
+  <defs>
+    <!-- Base Obsidian Background -->
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1280" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#09090E"/>
+      <stop offset="55%" stop-color="#0B0A14"/>
+      <stop offset="100%" stop-color="#09090E"/>
+    </linearGradient>
+
+    <!-- Ambient Violet / Purple Glows -->
+    <radialGradient id="glowLeft" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(260 150) rotate(25) scale(460 280)">
+      <stop offset="0%" stop-color="#7C3AED" stop-opacity="0.26"/>
+      <stop offset="55%" stop-color="#5B21B6" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#09090E" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="glowRight" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1040 230) rotate(-15) scale(400 300)">
+      <stop offset="0%" stop-color="#A855F7" stop-opacity="0.24"/>
+      <stop offset="50%" stop-color="#4F46E5" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#09090E" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="iconGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1055 210) scale(140)">
+      <stop offset="0%" stop-color="#A855F7" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#7C3AED" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Title & Accent Gradients -->
+    <linearGradient id="titleGrad" x1="88" y1="140" x2="540" y2="230" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="70%" stop-color="#F3EEFF"/>
+      <stop offset="100%" stop-color="#C4B5FD"/>
+    </linearGradient>
+
+    <linearGradient id="accentGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#A855F7"/>
+      <stop offset="50%" stop-color="#7C3AED"/>
+      <stop offset="100%" stop-color="#6366F1"/>
+    </linearGradient>
+
+    <linearGradient id="cardGlass" x1="940" y1="70" x2="1180" y2="350" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E1B2E" stop-opacity="0.90"/>
+      <stop offset="100%" stop-color="#100E1B" stop-opacity="0.82"/>
+    </linearGradient>
+
+    <linearGradient id="strokeGlass" x1="940" y1="70" x2="1180" y2="350" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#C4B5FD" stop-opacity="0.36"/>
+      <stop offset="50%" stop-color="#7C3AED" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+    </linearGradient>
+
+    <!-- Subtle Dot Grid Pattern -->
+    <pattern id="dotGrid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="14" cy="14" r="1" fill="#A78BFA" fill-opacity="0.11"/>
+    </pattern>
+
+    <!-- Clip for Rounded Banner Frame -->
+    <clipPath id="bannerClip">
+      <rect x="0" y="0" width="1280" height="420" rx="24"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#bannerClip)">
+    <!-- Canvas -->
+    <rect width="1280" height="420" fill="url(#bgGrad)"/>
+    <rect width="1280" height="420" fill="url(#dotGrid)"/>
+    <rect width="1280" height="420" fill="url(#glowLeft)"/>
+    <rect width="1280" height="420" fill="url(#glowRight)"/>
+
+    <!-- Subtle Architectural Rings -->
+    <circle cx="1055" cy="210" r="215" stroke="#8B5CF6" stroke-opacity="0.09" stroke-width="1"/>
+    <circle cx="1055" cy="210" r="165" stroke="#A855F7" stroke-opacity="0.13" stroke-width="1" stroke-dasharray="4 6"/>
+
+    <!-- Top Badge -->
+    <g transform="translate(84, 72)">
+      <rect x="0" y="0" width="234" height="32" rx="16" fill="#171426" stroke="#8B5CF6" stroke-opacity="0.38" stroke-width="1"/>
+      <circle cx="18" cy="16" r="4.5" fill="#A855F7"/>
+      <text x="32" y="20.5" fill="#DDD6FE" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="0.35">@modiprincekr • GNU GPL v3</text>
+    </g>
+
+    <!-- Main Hero Typography -->
+    <text x="82" y="182" fill="url(#titleGrad)" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="74" font-weight="800" letter-spacing="-2.4">The Dialer</text>
+
+    <!-- Tagline -->
+    <text x="84" y="226" fill="#B4B2C9" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="21" font-weight="400" letter-spacing="-0.2">
+      Modern. Tactile. Privacy-First Material You Phone, Contacts &amp; SMS
+    </text>
+
+    <!-- Feature Capability Pills -->
+    <g transform="translate(84, 272)">
+      <rect x="0" y="0" width="120" height="34" rx="17" fill="#161324" stroke="#A78BFA" stroke-opacity="0.22"/>
+      <text x="60" y="21.5" text-anchor="middle" fill="#E9D5FF" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600">4 UI Skins</text>
+
+      <rect x="132" y="0" width="136" height="34" rx="17" fill="#161324" stroke="#A78BFA" stroke-opacity="0.22"/>
+      <text x="200" y="21.5" text-anchor="middle" fill="#E9D5FF" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600">Ghost Mode</text>
+
+      <rect x="280" y="0" width="144" height="34" rx="17" fill="#161324" stroke="#A78BFA" stroke-opacity="0.22"/>
+      <text x="352" y="21.5" text-anchor="middle" fill="#E9D5FF" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600">Call Recorder</text>
+
+      <rect x="436" y="0" width="146" height="34" rx="17" fill="#161324" stroke="#A78BFA" stroke-opacity="0.22"/>
+      <text x="509" y="21.5" text-anchor="middle" fill="#E9D5FF" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600">Liquid Glass</text>
+
+      <rect x="594" y="0" width="152" height="34" rx="17" fill="#161324" stroke="#A78BFA" stroke-opacity="0.22"/>
+      <text x="670" y="21.5" text-anchor="middle" fill="#E9D5FF" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600">Android 10–17</text>
+    </g>
+
+    <!-- Subtle Bottom Attribution Line -->
+    <text x="84" y="356" fill="#76738E" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13.5" font-weight="500" letter-spacing="0.2">
+      Kotlin &amp; Jetpack Compose • Dual-SIM T9 • SMS Suite • Contact QR Studio • Ring Haptics
+    </text>
+
+    <!-- Right-Side Tactile Dialer Card Motif -->
+    <circle cx="1055" cy="210" r="140" fill="url(#iconGlow)"/>
+    <g transform="translate(948, 72)">
+      <!-- Phone Frame -->
+      <rect x="0" y="0" width="214" height="276" rx="34" fill="url(#cardGlass)" stroke="url(#strokeGlass)" stroke-width="1.5"/>
+      <!-- Punch-hole Camera -->
+      <circle cx="107" cy="18" r="4.5" fill="#09090E" stroke="#4C1D95" stroke-opacity="0.6" stroke-width="1"/>
+      <!-- Caller Pill -->
+      <rect x="22" y="36" width="170" height="44" rx="18" fill="#1F1B33" stroke="#8B5CF6" stroke-opacity="0.22"/>
+      <circle cx="44" cy="58" r="12" fill="url(#accentGrad)"/>
+      <path d="M40.5 54.5C40.5 53.95 40.95 53.5 41.5 53.5H43.1C43.55 53.5 43.94 53.8 44.06 54.23L44.52 55.88C44.62 56.25 44.5 56.65 44.21 56.9L43.45 57.55C44.03 58.73 44.97 59.67 46.15 60.25L46.8 59.49C47.05 59.2 47.45 59.08 47.82 59.18L49.47 59.64C49.9 59.76 50.2 60.15 50.2 60.6V62.2C50.2 62.75 49.75 63.2 49.2 63.2C44.4 63.2 40.5 59.3 40.5 54.5Z" fill="#FFFFFF"/>
+      <rect x="65" y="49" width="76" height="6" rx="3" fill="#EDE9FE" fill-opacity="0.85"/>
+      <rect x="65" y="61" width="52" height="5" rx="2.5" fill="#A78BFA" fill-opacity="0.5"/>
+
+      <!-- 3x3 Tactile Dialpad Keys -->
+      <g fill="#231F3A" stroke="#C4B5FD" stroke-opacity="0.16" stroke-width="1">
+        <circle cx="53" cy="112" r="18"/>
+        <circle cx="107" cy="112" r="18"/>
+        <circle cx="161" cy="112" r="18"/>
+        <circle cx="53" cy="158" r="18"/>
+        <circle cx="107" cy="158" r="18"/>
+        <circle cx="161" cy="158" r="18"/>
+        <circle cx="53" cy="204" r="18"/>
+        <circle cx="107" cy="204" r="18"/>
+        <circle cx="161" cy="204" r="18"/>
+      </g>
+      <g fill="#E9D5FF" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="700" text-anchor="middle">
+        <text x="53" y="116.5">1</text>
+        <text x="107" y="116.5">2</text>
+        <text x="161" y="116.5">3</text>
+        <text x="53" y="162.5">4</text>
+        <text x="107" y="162.5">5</text>
+        <text x="161" y="162.5">6</text>
+        <text x="53" y="208.5">7</text>
+        <text x="107" y="208.5">8</text>
+        <text x="161" y="208.5">9</text>
+      </g>
+
+      <!-- Call Action Pill -->
+      <rect x="65" y="232" width="84" height="28" rx="14" fill="url(#accentGrad)"/>
+      <path d="M101.2 241.5C101.2 240.95 101.65 240.5 102.2 240.5H103.8C104.25 240.5 104.64 240.8 104.76 241.23L105.22 242.88C105.32 243.25 105.2 243.65 104.91 243.9L104.15 244.55C104.73 245.73 105.67 246.67 106.85 247.25L107.5 246.49C107.75 246.2 108.15 246.08 108.52 246.18L110.17 246.64C110.6 246.76 110.9 247.15 110.9 247.6V249.2C110.9 249.75 110.45 250.2 109.9 250.2C105.1 250.2 101.2 246.3 101.2 241.5Z" fill="#FFFFFF"/>
+    </g>
+
+    <!-- Outer Hairline Border -->
+    <rect x="0.75" y="0.75" width="1278.5" height="418.5" rx="23.5" stroke="#8B5CF6" stroke-opacity="0.22" stroke-width="1.5"/>
+  </g>
+</svg>

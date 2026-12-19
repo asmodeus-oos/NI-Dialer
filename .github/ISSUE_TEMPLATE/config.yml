@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Live Showcase & Portfolio
+    url: https://modiprincekr-portfolio.vercel.app
+    about: Explore live demos, videos, and project showcase for The Dialer
+  - name: Telegram (@modiprincekr)
+    url: https://t.me/modiprincekr
+    about: Direct contact with maintainer Prince Kumar Modi

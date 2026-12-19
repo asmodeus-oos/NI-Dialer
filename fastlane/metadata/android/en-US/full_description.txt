@@ -1,0 +1,15 @@
+The Dialer is a modern, tactile, privacy-first open-source Material You replacement for Phone, Contacts, and SMS built with Kotlin & Jetpack Compose by Prince Kumar Modi (@modiprincekr).
+
+Key Features:
+• 4 Distinct UI Skins & Isolated Workspaces: The-Dialer UI, EyeOS UI, Material Expressive, and OxygenOS UI—each retaining its own independent layout, blur, and theme settings.
+• Native Shizuku Ghost Mode: Per-SIM "Out of Reach / Unreachable" stealth simulation without root (or with root), automated time schedules, Quick Settings tile, and Modem/IMS diagnostics.
+• Smart T9 Dialpad & Dual-SIM: Predictive T9 search, Dual-SIM dialpad call buttons, 3x3 Speed Dial grid, Alternate/Temporary Numbers, Fake Call Simulator, USSD & OEM diagnostic codes directory, and interactive Missed/Post-Call Popup Card.
+• Custom Incoming & Ongoing Call UI: 3 answer styles (Google Modern, Google Classic, Full Screen Calling Card), 32 expressive PFP shapes, Punch-Hole PFP physics, looping MP4/MKV video backgrounds, draggable in-call buttons, and Ring Haptic Studio with live beat sync.
+• Built-in Call Recorder & WhatsApp VoIP Bubble: Rootless two-way recording via Shizuku with zero announcements, multiple codecs (AAC, OPUS, WAV, FLAC, AMR-WB), and WhatsApp call log & VoIP bubble integration.
+• Full SMS & MMS Suite: Dual-SIM messaging, smart Finance/OTP/Scheduled filters, Undo Send, floating SMS chat bubble, Archive/Trash, and FLAG_SECURE screenshot protection.
+• Contacts, Privacy Vault & Contact QR Studio: Full contact management, vCard (.vcf) import/export, stylized Contact QR Studio & scanner, dialpad secret-code Contacts Hider, and Biometric/PIN/Pattern/Password App Lock.
+• Deep Personalization: 240+ controls across 7 organized settings categories, Liquid Glass & blur controls, custom TTF/OTF fonts, PC Connect Bluetooth sync, 4G/5G Network Switcher, Home Screen widgets, and .everdialer backup & restore.
+
+Source & Releases: https://github.com/modiprincekr-07/The-Dialer
+Portfolio & Showcase: https://modiprincekr-portfolio.vercel.app
+License: GNU GPL v3 (Forked from and based on the open-source Ever Dialer project)

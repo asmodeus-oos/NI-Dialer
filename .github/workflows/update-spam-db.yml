@@ -1,0 +1,38 @@
+name: Update Global Spam Database
+
+on:
+  schedule:
+    - cron: '0 2 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish-spam-db:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Build compressed Global Spam DB
+        run: |
+          python3 scripts/build_spam_db.py --out dist
+          ls -lh dist/global-spam-db.json dist/global-spam-db.json.gz
+
+      - name: Publish release (spam-db-latest)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view spam-db-latest >/dev/null 2>&1; then
+            gh release upload spam-db-latest dist/global-spam-db.json dist/global-spam-db.json.gz --clobber
+          else
+            gh release create spam-db-latest dist/global-spam-db.json dist/global-spam-db.json.gz \
+              --title "Global Spam Database (Auto-Updated)" \
+              --notes "Automated weekly privacy-first spam prefix and community blocklist bundle."
+          fi

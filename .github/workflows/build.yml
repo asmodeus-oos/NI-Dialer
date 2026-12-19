@@ -1,0 +1,163 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: Set up JDK 17
+      uses: actions/setup-java@v4
+      with:
+        java-version: '17'
+        distribution: 'temurin'
+        cache: gradle
+
+    - name: Grant execute permission for gradlew
+      run: chmod +x gradlew
+
+    - name: Ensure Android NDK & CMake for Cactus Engine
+      run: |
+        yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+        if [ ! -d "$ANDROID_HOME/cmake/3.22.1" ]; then
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "cmake;3.22.1"
+        fi
+        if [ ! -d "$ANDROID_HOME/ndk" ] || [ -z "$(ls -A "$ANDROID_HOME/ndk" 2>/dev/null || true)" ]; then
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.2.12479018"
+        fi
+
+    - name: Cache llama.cpp (b13408)
+      id: cache-llama-cpp
+      uses: actions/cache@v4
+      with:
+        path: ${{ runner.temp }}/llama.cpp
+        key: llama-cpp-b13408-v1
+
+    - name: Checkout llama.cpp (b13408) for GGUF Native Engine
+      if: steps.cache-llama-cpp.outputs.cache-hit != 'true'
+      run: |
+        LLAMA_DIR="${{ runner.temp }}/llama.cpp"
+        rm -rf "$LLAMA_DIR"
+        git clone --depth 1 --branch b13408 https://github.com/ggml-org/llama.cpp.git "$LLAMA_DIR"
+
+    - name: Cache whisper.cpp (v1.8.3)
+      id: cache-whisper-cpp
+      uses: actions/cache@v4
+      with:
+        path: ${{ runner.temp }}/whisper.cpp
+        key: whisper-cpp-v1.8.3-v1
+
+    - name: Checkout whisper.cpp (v1.8.3) for Offline Whisper STT
+      if: steps.cache-whisper-cpp.outputs.cache-hit != 'true'
+      run: |
+        WHISPER_DIR="${{ runner.temp }}/whisper.cpp"
+        rm -rf "$WHISPER_DIR"
+        git clone --depth 1 --branch v1.8.3 https://github.com/ggml-org/whisper.cpp.git "$WHISPER_DIR"
+
+    - name: Build Isolated libthedialer_whisper.so (arm64-v8a)
+      run: |
+        set -euo pipefail
+        CMAKE_DIR="$ANDROID_HOME/cmake/3.22.1"
+        if [ ! -x "$CMAKE_DIR/bin/cmake" ]; then
+          for cdir in $(printf '%s\n' "$ANDROID_HOME/cmake/"* 2>/dev/null | sort -V); do
+            if [ -x "$cdir/bin/cmake" ]; then
+              CMAKE_DIR="$cdir"
+            fi
+          done
+        fi
+        CMAKE_BIN="$CMAKE_DIR/bin/cmake"
+        NINJA_BIN="$CMAKE_DIR/bin/ninja"
+
+        NDK_DIR=""
+        for candidate in "${ANDROID_NDK_HOME:-}" "${ANDROID_NDK_ROOT:-}" $(printf '%s\n' "$ANDROID_HOME/ndk/"* 2>/dev/null | sort -V); do
+          if [ -n "$candidate" ] && [ -f "$candidate/build/cmake/android.toolchain.cmake" ]; then
+            NDK_DIR="$candidate"
+          fi
+        done
+        if [ -z "$NDK_DIR" ]; then
+          echo "Error: Could not find android.toolchain.cmake in ANDROID_NDK_HOME/ANDROID_NDK_ROOT/$ANDROID_HOME/ndk" >&2
+          ls -la "$ANDROID_HOME/ndk" >&2 || true
+          exit 1
+        fi
+        TOOLCHAIN="$NDK_DIR/build/cmake/android.toolchain.cmake"
+        echo "Using CMake: $CMAKE_BIN"
+        echo "Using NDK toolchain: $TOOLCHAIN"
+
+        BUILD_DIR="${{ runner.temp }}/whisper-android-build"
+        rm -rf "$BUILD_DIR"
+        "$CMAKE_BIN" -G Ninja \
+          -S app/src/main/cpp/whisper \
+          -B "$BUILD_DIR" \
+          -DCMAKE_MAKE_PROGRAM="$NINJA_BIN" \
+          -DCMAKE_TOOLCHAIN_FILE="$TOOLCHAIN" \
+          -DANDROID_ABI=arm64-v8a \
+          -DANDROID_PLATFORM=android-26 \
+          -DWHISPER_CPP_DIR="${{ runner.temp }}/whisper.cpp"
+        "$CMAKE_BIN" --build "$BUILD_DIR" --target thedialer_whisper --parallel
+        mkdir -p app/build/whisper-jniLibs/arm64-v8a
+        cp "$BUILD_DIR/libthedialer_whisper.so" app/build/whisper-jniLibs/arm64-v8a/libthedialer_whisper.so
+
+    - name: Build Release APKs
+      env:
+        LLAMA_CPP_DIR: ${{ runner.temp }}/llama.cpp
+        WHISPER_CPP_DIR: ${{ runner.temp }}/whisper.cpp
+      run: ./gradlew :app:assembleRelease -PllamaCppDir="${{ runner.temp }}/llama.cpp" -PwhisperCppDir="${{ runner.temp }}/whisper.cpp"
+
+    - name: Sign & Verify All Release APKs
+      env:
+        KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+      run: |
+        set -euo pipefail
+        APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name "apksigner" | sort | tail -1)
+        mapfile -t APKS < <(find app/build/outputs/apk -type f -name "*.apk" ! -name "*-unsigned.apk" | sort)
+        if [ "${#APKS[@]}" -eq 0 ]; then
+          echo "No release APKs found!" >&2
+          exit 1
+        fi
+        if [ -n "$KEYSTORE_BASE64" ]; then
+          echo "Decoding persistent release keystore from secrets..."
+          echo "$KEYSTORE_BASE64" | base64 -d > release.jks
+          KS_FILE="release.jks"
+          KS_PASS="${KEYSTORE_PASSWORD:-12345678}"
+          K_ALIAS="${KEY_ALIAS:-key0}"
+          K_PASS="${KEY_PASSWORD:-$KS_PASS}"
+        else
+          echo "Using deterministic repository keystore (app/keystore.jks)..."
+          KS_FILE="app/keystore.jks"
+          KS_PASS="12345678"
+          K_ALIAS="key0"
+          K_PASS="12345678"
+        fi
+        for APK_PATH in "${APKS[@]}"; do
+          echo "Signing & verifying $APK_PATH..."
+          "$APKSIGNER" sign \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            --v3-signing-enabled true \
+            --ks "$KS_FILE" \
+            --ks-pass "pass:$KS_PASS" \
+            --ks-key-alias "$K_ALIAS" \
+            --key-pass "pass:$K_PASS" \
+            "$APK_PATH"
+          "$APKSIGNER" verify --print-certs "$APK_PATH"
+        done
+        rm -f release.jks
+
+    - name: Upload APK
+      uses: actions/upload-artifact@v4
+      with:
+        name: The-Dialer-Release
+        path: app/build/outputs/apk/**/*.apk
+        
