@@ -219,7 +219,7 @@ fun LiquidGlassBackdrop(
             .fillMaxSize()
             .background(colors.background),
     ) {
-        if (mode != LiquidGlassMode.OFF) {
+        if (mode != LiquidGlassMode.OFF && !colors.isDark) {
             val accentAlpha = when {
                 mode == LiquidGlassMode.SUBTLE -> if (colors.isDark) 0.10f else 0.08f
                 colors.isDark -> 0.18f
