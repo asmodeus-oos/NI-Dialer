@@ -54,6 +54,8 @@ import com.asmodeus.dialer.ui.components.TactileFabVariant
 import com.asmodeus.dialer.ui.components.TactileListCard
 import com.asmodeus.dialer.ui.components.TactileListIconButton
 import com.asmodeus.dialer.ui.components.tactileClickable
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import com.asmodeus.dialer.ui.theme.ClickTokens
 import com.asmodeus.dialer.ui.theme.GeistMonoFamily
 import com.asmodeus.dialer.ui.theme.LocalAppFont
@@ -95,79 +97,16 @@ fun ContactsScreen(
         map
     }
 
-    Column(modifier = modifier.fillMaxSize().background(colors.background)) {
-        DialerHeader(
-            title = "Contacts",
-            onToggleTheme = onToggleTheme,
-            onOpenSettings = onOpenSettings,
-            extraAction = {
-                TactileFab(
-                    onClick = onSyncGoogle,
-                    size = 40.dp,
-                    variant = TactileFabVariant.Surface,
-                    contentDescription = "Sync Google Contacts",
-                ) {
-                    Icon(Icons.Filled.CloudSync, contentDescription = null, tint = colors.accent, modifier = Modifier.size(18.dp))
-                }
-            },
-        )
-
-        if (!syncStatusMessage.isNullOrBlank()) {
-            Text(
-                text = syncStatusMessage,
-                fontFamily = GeistMonoFamily,
-                color = colors.accent,
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(horizontal = ClickTokens.Space.screenPad, vertical = 2.dp),
-            )
-        }
-
-        TactileCard(
-            variant = TactileCardVariant.Recessed,
-            cornerRadius = ClickTokens.Radius.pill,
-            contentPadding = 11.dp,
+    val headerHazeState = rememberHazeState()
+    Box(modifier = modifier.fillMaxSize().background(colors.background)) {
+        LazyColumn(
+            state = listState,
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = ClickTokens.Space.screenPad, vertical = 6.dp),
+                .fillMaxSize()
+                .hazeSource(headerHazeState),
+            contentPadding = PaddingValues(top = 180.dp, bottom = 156.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Filled.Search, contentDescription = null, tint = colors.textSecondary, modifier = Modifier.size(17.dp))
-                Spacer(Modifier.width(8.dp))
-                Box(modifier = Modifier.weight(1f)) {
-                    if (query.isEmpty()) {
-                        Text("Search ${contacts.size} contacts...", fontFamily = font, color = colors.textSecondary, fontSize = 13.5.sp)
-                    }
-                    BasicTextField(
-                        value = query,
-                        onValueChange = onQueryChange,
-                        singleLine = true,
-                        textStyle = TextStyle(fontFamily = font, color = colors.textPrimary, fontSize = 13.5.sp),
-                        cursorBrush = SolidColor(colors.accent),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-                if (query.isNotEmpty()) {
-                    Box(
-                        modifier = Modifier
-                            .size(28.dp)
-                            .clip(CircleShape)
-                            .tactileClickable { onQueryChange("") },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(Icons.Filled.Close, contentDescription = "Clear", tint = colors.textSecondary, modifier = Modifier.size(15.dp))
-                    }
-                }
-            }
-        }
-
-        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-            LazyColumn(
-                state = listState,
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(top = 4.dp, bottom = 156.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
             // Merged Favorites Horizontal Scrollable Carousel
             if (favorites.isNotEmpty() && query.isBlank()) {
                 item(key = "favorites_carousel", contentType = "favorites_strip") {
@@ -320,7 +259,73 @@ fun ContactsScreen(
                     }
                 }
             }
-        }
+
+        DialerHeader(
+            title = "Contacts",
+            onToggleTheme = onToggleTheme,
+            onOpenSettings = onOpenSettings,
+            blurSourceState = headerHazeState,
+            extraAction = {
+                TactileFab(
+                    onClick = onSyncGoogle,
+                    size = 40.dp,
+                    variant = TactileFabVariant.Surface,
+                    contentDescription = "Sync Google Contacts",
+                ) {
+                    Icon(Icons.Filled.CloudSync, contentDescription = null, tint = colors.accent, modifier = Modifier.size(18.dp))
+                }
+            },
+            bottomContent = {
+                if (!syncStatusMessage.isNullOrBlank()) {
+                    Text(
+                        text = syncStatusMessage,
+                        fontFamily = GeistMonoFamily,
+                        color = colors.accent,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = ClickTokens.Space.screenPad, vertical = 2.dp),
+                    )
+                }
+                TactileCard(
+                    variant = TactileCardVariant.Recessed,
+                    cornerRadius = ClickTokens.Radius.pill,
+                    contentPadding = 14.dp,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = ClickTokens.Space.screenPad, end = ClickTokens.Space.screenPad, top = 2.dp, bottom = 10.dp),
+                ) {
+                    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Filled.Search, contentDescription = null, tint = colors.textSecondary, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(10.dp))
+                        Box(modifier = Modifier.weight(1f)) {
+                            if (query.isEmpty()) {
+                                Text("Search ${contacts.size} contacts...", fontFamily = font, color = colors.textSecondary, fontSize = 13.5.sp)
+                            }
+                            BasicTextField(
+                                value = query,
+                                onValueChange = onQueryChange,
+                                singleLine = true,
+                                textStyle = TextStyle(fontFamily = font, color = colors.textPrimary, fontSize = 13.5.sp),
+                                cursorBrush = SolidColor(colors.accent),
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                        if (query.isNotEmpty()) {
+                            Box(
+                                modifier = Modifier
+                                    .size(28.dp)
+                                    .clip(CircleShape)
+                                    .tactileClickable { onQueryChange("") },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(Icons.Filled.Close, contentDescription = "Clear", tint = colors.textSecondary, modifier = Modifier.size(15.dp))
+                            }
+                        }
+                    }
+                }
+            },
+            modifier = Modifier.align(Alignment.TopCenter),
+        )
     }
 
     val target = simPickerTarget

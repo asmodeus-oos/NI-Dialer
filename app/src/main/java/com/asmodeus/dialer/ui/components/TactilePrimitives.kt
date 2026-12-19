@@ -660,15 +660,27 @@ fun DialerHeader(
         colors.isDark -> Color(0x8814181E)
         else -> Color(0x78F4F5F7)
     }
+    val headerShape = remember { RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp) }
     Column(
         modifier = modifier
             .fillMaxWidth()
+            .clip(headerShape)
             .then(
                 if (blurSourceState != null && headerBlurStyle != null) {
                     Modifier.hazeBlur(input = HazeInput.Sources(blurSourceState), style = headerBlurStyle)
                 } else Modifier
             )
-            .background(headerVeil),
+            .background(headerVeil)
+            .then(
+                if (blurSourceState != null) {
+                    Modifier.border(
+                        width = 0.75.dp,
+                        color = if (colors.isDark) Color(0x22FFFFFF) else Color(0x18000000),
+                        shape = headerShape,
+                    )
+                } else Modifier
+            )
+            .padding(bottom = if (bottomContent == null) 4.dp else 6.dp),
     ) {
         Box(
             modifier = Modifier
@@ -723,14 +735,6 @@ fun DialerHeader(
             }
         }
         bottomContent?.invoke()
-        if (blurSourceState != null) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(0.75.dp)
-                    .background(if (colors.isDark) Color(0x1FFFFFFF) else Color(0x14000000)),
-            )
-        }
     }
 }
 
