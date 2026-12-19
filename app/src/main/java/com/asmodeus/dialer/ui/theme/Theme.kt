@@ -217,19 +217,6 @@ object ClickFx {
     }
 }
 
-enum class LiquidGlassMode(val key: String, val label: String) {
-    OFF("off", "Off"),
-    SUBTLE("subtle", "Subtle"),
-    FULL("full", "Full");
-
-    companion object {
-        fun fromKey(key: String?): LiquidGlassMode =
-            entries.firstOrNull { it.key.equals(key, ignoreCase = true) } ?: FULL
-    }
-}
-
-val LocalLiquidGlassMode = staticCompositionLocalOf { LiquidGlassMode.FULL }
-
 @Immutable
 data class XExtendedColors(
     val background: Color,
@@ -250,11 +237,6 @@ data class XExtendedColors(
     val dangerRedSoft: Color,
     val glassRimTop: Color,
     val glassRimSide: Color,
-    val glassCardFill: Color,
-    val glassButtonFill: Color,
-    val glassRecessedFill: Color,
-    val glassVeil: Color,
-    val glassBlurBg: Color,
     val activeNavPill: Color,
     val isDark: Boolean,
 )
@@ -290,43 +272,33 @@ fun buildClickPalette(dark: Boolean, accent: Color): XExtendedColors = if (dark)
         onAccent = onAccentFor(accent),
         dangerRed = Color(0xFFFF3B30),
         dangerRedSoft = Color(0xFF361419),
-        glassRimTop = Color(0x4AFFFFFF),
-        glassRimSide = Color(0x16FFFFFF),
-        glassCardFill = Color(0x9914181E),
-        glassButtonFill = Color(0xB31E222B),
-        glassRecessedFill = Color(0x800B0E13),
-        glassVeil = Color(0x8814181E),
-        glassBlurBg = Color(0xFF14181E),
-        activeNavPill = Color(0x28FFFFFF),
+        glassRimTop = Color(0x36FFFFFF),
+        glassRimSide = Color(0x12FFFFFF),
+        activeNavPill = Color(0xFF21252F),
         isDark = true,
     )
 } else {
     XExtendedColors(
-        background = Color(0xFFFFFFFF),
-        backgroundSecondary = Color(0xFFF5F6F8),
-        surface = Color(0xFFF5F6F8),
+        background = Color(0xFFFAF6F2),
+        backgroundSecondary = Color(0xFFF3ECE4),
+        surface = Color(0xFFFFFFFF),
         surfaceElevated = Color(0xFFFFFFFF),
-        surfaceRecessed = Color(0xFFECEEF1),
+        surfaceRecessed = Color(0xFFEBE2D7),
         // High-contrast tactile button well so buttons NEVER blend into white cards in Light Mode!
-        surfaceButton = Color(0xFFECEEF1),
+        surfaceButton = Color(0xFFEFE6DC),
         surfaceButtonBorder = Color(0x26000000),
-        hairline = Color(0x16000000),
+        hairline = Color(0x14000000),
         textPrimary = Color(0xFF121212),
-        textSecondary = Color(0xFF5F6670),
-        textTertiary = Color(0xFF8F96A0),
+        textSecondary = Color(0xFF6B635B),
+        textTertiary = Color(0xFF9F958A),
         accent = accent,
-        accentSoft = accent.copy(alpha = 0.14f),
+        accentSoft = accent.copy(alpha = 0.16f),
         onAccent = onAccentFor(accent),
         dangerRed = Color(0xFFC62828),
         dangerRedSoft = Color(0xFFFEE2E2),
         glassRimTop = Color(0xFFFFFFFF),
-        glassRimSide = Color(0x22000000),
-        glassCardFill = Color(0xE6F4F5F7),
-        glassButtonFill = Color(0xE6FFFFFF),
-        glassRecessedFill = Color(0xCCECEEF1),
-        glassVeil = Color(0x78F4F5F7),
-        glassBlurBg = Color(0xFFF2F3F5),
-        activeNavPill = Color(0xD9FFFFFF),
+        glassRimSide = Color(0x1A000000),
+        activeNavPill = Color(0xFFEBE2D7),
         isDark = false,
     )
 }
@@ -369,7 +341,6 @@ fun AsmodeusTheme(
     vibrationStrength: Int = if (hapticsEnabled) 2 else 0,
     soundsEnabled: Boolean = true,
     dialpadTonesEnabled: Boolean = true,
-    liquidGlassMode: String = "full",
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
@@ -451,7 +422,6 @@ fun AsmodeusTheme(
     CompositionLocalProvider(
         LocalDensity provides scaledDensity,
         LocalXColors provides extended,
-        LocalLiquidGlassMode provides remember(liquidGlassMode) { LiquidGlassMode.fromKey(liquidGlassMode) },
         LocalHapticsEnabled provides (vibrationStrength > 0),
         LocalVibrationStrength provides vibrationStrength,
         LocalSoundsEnabled provides soundsEnabled,

@@ -55,7 +55,6 @@ data class DialerUiState(
     val customFontName: String = "None",
     val fontScale: Float = 1.0f,
     val showNavLabels: Boolean = true,
-    val liquidGlassMode: String = "full",
     val recFilterMode: String = "all",
     val recUnknownCallers: Boolean = true,
     val recSelectedNumbers: Set<String> = emptySet(),
@@ -89,7 +88,6 @@ class DialerViewModel(app: Application) : AndroidViewModel(app) {
             customFontName = repo.getCustomFontName(),
             fontScale = repo.getFontScale(),
             showNavLabels = repo.isShowNavLabels(),
-            liquidGlassMode = repo.getLiquidGlassMode(),
             recFilterMode = repo.getRecFilterMode(),
             recUnknownCallers = repo.isRecUnknownCallers(),
             recSelectedNumbers = repo.getRecSelectedNumbers(),
@@ -506,11 +504,6 @@ class DialerViewModel(app: Application) : AndroidViewModel(app) {
     fun setShowNavLabels(show: Boolean) {
         repo.setShowNavLabels(show)
         _uiState.update { it.copy(showNavLabels = show) }
-    }
-
-    fun setLiquidGlassMode(mode: String) {
-        repo.setLiquidGlassMode(mode)
-        _uiState.update { it.copy(liquidGlassMode = mode) }
     }
 
     fun setRecFilterMode(mode: String) {

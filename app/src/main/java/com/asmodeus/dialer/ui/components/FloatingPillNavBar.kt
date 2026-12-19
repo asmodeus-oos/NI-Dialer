@@ -56,7 +56,11 @@ import com.asmodeus.dialer.ui.theme.LocalAppFont
 import com.asmodeus.dialer.ui.theme.LocalSoundsEnabled
 import com.asmodeus.dialer.ui.theme.LocalVibrationStrength
 import com.asmodeus.dialer.ui.theme.LocalXColors
+import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.blur.HazeBlurStyle
+import dev.chrisbanes.haze.blur.hazeBlur
+import dev.chrisbanes.haze.glass.material3.material3
 import kotlin.math.abs
 
 enum class DialerTab(
@@ -97,9 +101,24 @@ fun FloatingPillNavBar(
     val tabs = DialerTab.entries
     val selectedTab = tabs.getOrElse(currentPage) { DialerTab.RECENTS }
     val dockShape = remember { RoundedCornerShape(percent = 50) }
-    val activeGlassFill = colors.activeNavPill
-    val activeGlassRimTop = colors.glassRimTop
-    val activeGlassRimBottom = colors.glassRimSide
+    // True Android 13 GPU RenderEffect Gaussian frosted blur (exact Twitter navbar look!)
+    val dockBlurStyle = remember(colors.isDark) {
+        HazeBlurStyle {
+            blurEnabled(true)
+            blurRadius(20.dp)
+            noiseFactor(0.03f)
+            backgroundColor(if (colors.isDark) Color(0xFF14181E) else Color(0xFFF2F3F5))
+        }
+    }
+    val dockFrostVeil = if (colors.isDark) Color(0x8814181E) else Color(0x78F4F5F7)
+    val activeGlassFill = if (colors.isDark) Color(0x28FFFFFF) else Color(0xD9FFFFFF)
+    val activeGlassRimTop = if (colors.isDark) Color(0x45FFFFFF) else Color.White
+    val activeGlassRimBottom = if (colors.isDark) Color(0x1AFFFFFF) else Color(0x18000000)
+    val dockOuterRim = if (colors.isDark) {
+        Brush.verticalGradient(listOf(Color(0x52FFFFFF), Color(0x1FFFFFFF)))
+    } else {
+        Brush.verticalGradient(listOf(Color(0xF2FFFFFF), Color(0x26000000)))
+    }
 
     Column(
         modifier = modifier
@@ -148,13 +167,16 @@ fun FloatingPillNavBar(
                 .fillMaxWidth()
                 .padding(horizontal = ClickTokens.Component.dockMarginH)
                 .height(ClickTokens.Component.dockHeight)
-                .liquidGlass(
+                .clip(dockShape)
+                .hazeBlur(
+                    input = HazeInput.Sources(hazeState),
+                    style = dockBlurStyle,
+                )
+                .background(dockFrostVeil)
+                .border(
+                    width = 1.dp,
+                    brush = dockOuterRim,
                     shape = dockShape,
-                    tier = GlassTier.BLUR,
-                    role = GlassSurfaceRole.CARD,
-                    hazeState = hazeState,
-                    blurRadius = 20.dp,
-                    noiseFactor = 0.03f,
                 )
                 .padding(horizontal = 6.dp, vertical = 6.dp),
         ) {

@@ -78,10 +78,10 @@ class CallBubbleService : Service() {
             background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = 999f * dp
-                setColor(0xB814181E.toInt())
-                setStroke((1.2f * dp).toInt(), 0x55FFFFFF)
+                setColor(0xF2171A20.toInt())
+                setStroke((1.5f * dp).toInt(), accentColor)
             }
-            elevation = 8f * dp
+            elevation = 12f * dp
         }
 
         val badge = TextView(this).apply {
@@ -106,24 +106,16 @@ class CallBubbleService : Service() {
         timerView = timer
         container.addView(timer)
 
-        val flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
-                WindowManager.LayoutParams.FLAG_BLUR_BEHIND
-            } else 0
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-            flags,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = Gravity.TOP or Gravity.START
             x = (16 * dp).toInt()
             y = (160 * dp).toInt()
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
-                blurBehindRadius = (18 * dp).toInt()
-            }
         }
 
         var startX = 0

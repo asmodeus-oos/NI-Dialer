@@ -822,9 +822,6 @@ class DialerRepository(private val context: Context) {
     fun isShowNavLabels(): Boolean = prefs.getBoolean("show_nav_labels", true)
     fun setShowNavLabels(show: Boolean) { prefs.edit().putBoolean("show_nav_labels", show).apply() }
 
-    fun getLiquidGlassMode(): String = prefs.getString("liquid_glass_mode", "full") ?: "full"
-    fun setLiquidGlassMode(mode: String) { prefs.edit().putString("liquid_glass_mode", mode).apply() }
-
     // NI-Rec recording filter rules: "all" (default) | "only_selected" | "except_selected"
     fun getRecFilterMode(): String = prefs.getString("rec_filter_mode", "all") ?: "all"
     fun setRecFilterMode(mode: String) { prefs.edit().putString("rec_filter_mode", mode).apply() }

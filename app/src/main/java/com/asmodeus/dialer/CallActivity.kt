@@ -81,13 +81,10 @@ import com.asmodeus.dialer.telephony.CallBubbleService
 import com.asmodeus.dialer.telephony.CallStateHolder
 import com.asmodeus.dialer.ui.components.ContactAvatar
 import com.asmodeus.dialer.ui.components.DotMatrixTimer
-import com.asmodeus.dialer.ui.components.GlassSurfaceRole
-import com.asmodeus.dialer.ui.components.GlassTier
 import com.asmodeus.dialer.ui.components.TactileCard
 import com.asmodeus.dialer.ui.components.TactileCardVariant
 import com.asmodeus.dialer.ui.components.TactileFab
 import com.asmodeus.dialer.ui.components.TactileFabVariant
-import com.asmodeus.dialer.ui.components.liquidGlass
 import com.asmodeus.dialer.ui.components.tactileClickable
 import com.asmodeus.dialer.ui.screens.CallNoteEditorDialog
 import com.asmodeus.dialer.ui.theme.AsmodeusTheme
@@ -278,10 +275,12 @@ private fun FullInCallScreen(
                     modifier = Modifier
                         .weight(1f)
                         .height(46.dp)
-                        .liquidGlass(
-                            shape = RoundedCornerShape(ClickTokens.Radius.pill),
-                            tier = GlassTier.SPECULAR,
-                            role = if (noteSavedBanner) GlassSurfaceRole.ACCENT else GlassSurfaceRole.BUTTON,
+                        .clip(RoundedCornerShape(ClickTokens.Radius.pill))
+                        .background(if (noteSavedBanner) colors.accentSoft else colors.surfaceButton)
+                        .border(
+                            1.dp,
+                            if (noteSavedBanner) colors.accent.copy(alpha = 0.45f) else colors.surfaceButtonBorder,
+                            RoundedCornerShape(ClickTokens.Radius.pill),
                         )
                         .tactileClickable { showNoteDialog = true }
                         .padding(horizontal = 16.dp),
@@ -377,11 +376,9 @@ private fun FullInCallScreen(
                     QUICK_REJECT_REPLIES.forEach { reply ->
                         Box(
                             modifier = Modifier
-                                .liquidGlass(
-                                    shape = RoundedCornerShape(ClickTokens.Radius.pill),
-                                    tier = GlassTier.SPECULAR,
-                                    role = GlassSurfaceRole.BUTTON,
-                                )
+                                .clip(RoundedCornerShape(ClickTokens.Radius.pill))
+                                .background(colors.surfaceButton)
+                                .border(1.dp, colors.surfaceButtonBorder, RoundedCornerShape(ClickTokens.Radius.pill))
                                 .tactileClickable { CallStateHolder.rejectWithMessage(reply) }
                                 .padding(horizontal = 12.dp, vertical = 8.dp),
                         ) {
@@ -490,16 +487,16 @@ private fun FullInCallScreen(
             modifier = Modifier.align(Alignment.BottomCenter),
         ) {
             val sheetShape = RoundedCornerShape(ClickTokens.Radius.hero)
+            val shadowSpot = Color.Black.copy(alpha = if (colors.isDark) 0.60f else 0.20f)
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding()
                     .padding(horizontal = 12.dp, vertical = 12.dp)
-                    .liquidGlass(
-                        shape = sheetShape,
-                        tier = GlassTier.SPECULAR,
-                        role = GlassSurfaceRole.CARD,
-                    )
+                    .shadow(16.dp, sheetShape, clip = false, ambientColor = shadowSpot, spotColor = shadowSpot)
+                    .clip(sheetShape)
+                    .background(colors.surfaceElevated)
+                    .border(1.dp, Brush.verticalGradient(listOf(colors.glassRimTop, colors.glassRimSide)), sheetShape)
                     .padding(horizontal = 16.dp, vertical = 14.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -531,11 +528,9 @@ private fun FullInCallScreen(
                                 modifier = Modifier
                                     .weight(1f)
                                     .height(54.dp)
-                                    .liquidGlass(
-                                        shape = RoundedCornerShape(ClickTokens.Radius.compact),
-                                        tier = GlassTier.SPECULAR,
-                                        role = GlassSurfaceRole.BUTTON,
-                                    )
+                                    .clip(RoundedCornerShape(ClickTokens.Radius.compact))
+                                    .background(colors.surfaceButton)
+                                    .border(1.dp, colors.surfaceButtonBorder, RoundedCornerShape(ClickTokens.Radius.compact))
                                     .tactileClickable(feedback = ClickTokens.Feedback.TICK) {
                                         ClickFx.playDtmf(digit, dtmfOn)
                                         CallStateHolder.playDtmf(digit.first())
@@ -614,7 +609,7 @@ private fun InCallControlTile(
     TactileCard(
         variant = TactileCardVariant.Standard,
         cornerRadius = ClickTokens.Radius.card,
-        backgroundColor = if (active) colors.accentSoft else Color.Unspecified,
+        backgroundColor = if (active) colors.accentSoft else colors.surfaceButton,
         contentPadding = 10.dp,
         onClick = if (enabled) onClick else null,
         modifier = modifier

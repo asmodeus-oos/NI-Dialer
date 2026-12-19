@@ -88,7 +88,6 @@ fun SettingsScreen(
     customFontName: String,
     fontScale: Float,
     showNavLabels: Boolean,
-    liquidGlassMode: String,
     vibrationStrength: Int,
     soundsEnabled: Boolean,
     dialpadTonesEnabled: Boolean,
@@ -107,7 +106,6 @@ fun SettingsScreen(
     onImportFont: (Uri, String) -> Unit,
     onFontScaleChange: (Float) -> Unit,
     onShowNavLabelsToggle: (Boolean) -> Unit,
-    onLiquidGlassModeChange: (String) -> Unit,
     onVibrationStrengthChange: (Int) -> Unit,
     onSoundsToggle: (Boolean) -> Unit,
     onDialpadTonesToggle: (Boolean) -> Unit,
@@ -139,6 +137,7 @@ fun SettingsScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
+            .background(colors.background)
             .statusBarsPadding()
             .navigationBarsPadding(),
     ) {
@@ -267,24 +266,6 @@ fun SettingsScreen(
                         }
                     }
                     SettingsSwitchRow("Navbar Tab Labels", "Show text labels under bottom Liquid Glass dock icons", showNavLabels, onShowNavLabelsToggle)
-                    Text("LIQUID GLASS", fontFamily = GeistMonoFamily, color = colors.textSecondary, fontSize = 9.5.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.7.sp)
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
-                        listOf("off" to "Off", "subtle" to "Subtle", "full" to "Full").forEach { (key, label) ->
-                            val active = liquidGlassMode.equals(key, ignoreCase = true)
-                            Box(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clip(RoundedCornerShape(ClickTokens.Radius.pill))
-                                    .background(if (active) colors.accent else colors.glassRecessedFill)
-                                    .border(1.dp, if (active) colors.accent else colors.glassRimSide, RoundedCornerShape(ClickTokens.Radius.pill))
-                                    .tactileClickable(feedback = ClickTokens.Feedback.SNAP) { onLiquidGlassModeChange(key) }
-                                    .padding(vertical = 9.dp),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Text(label, fontFamily = font, color = if (active) colors.onAccent else colors.textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 11.5.sp)
-                            }
-                        }
-                    }
                 }
             }
 
@@ -500,7 +481,7 @@ fun SettingsScreen(
                             Box(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(ClickTokens.Radius.pill))
-                                    .background(colors.glassRecessedFill)
+                                    .background(colors.surfaceRecessed)
                                     .padding(horizontal = 9.dp, vertical = 4.dp),
                             ) {
                                 Text(badge, fontFamily = GeistMonoFamily, color = colors.textPrimary, fontSize = 8.5.sp, fontWeight = FontWeight.Bold)

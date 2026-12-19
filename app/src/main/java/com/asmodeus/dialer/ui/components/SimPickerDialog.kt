@@ -10,7 +10,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -66,7 +65,7 @@ fun SimPickerDialog(
                 ButtonInButton(
                     text = "Call with SIM 1",
                     onClick = { onSelectSim(0) },
-                    outerColor = Color.Unspecified,
+                    outerColor = colors.surfaceButton,
                     discColor = colors.accent,
                     textColor = colors.textPrimary,
                     innerGlyph = {
@@ -81,7 +80,7 @@ fun SimPickerDialog(
                 ButtonInButton(
                     text = "Call with SIM 2",
                     onClick = { onSelectSim(1) },
-                    outerColor = Color.Unspecified,
+                    outerColor = colors.surfaceButton,
                     discColor = colors.accent,
                     textColor = colors.textPrimary,
                     innerGlyph = {

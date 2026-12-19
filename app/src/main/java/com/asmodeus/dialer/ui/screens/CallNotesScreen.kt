@@ -82,8 +82,6 @@ import com.asmodeus.dialer.data.NoteChecklistItem
 import com.asmodeus.dialer.telephony.NoteReminderScheduler
 import com.asmodeus.dialer.ui.components.ContactAvatar
 import com.asmodeus.dialer.ui.components.DialerHeader
-import com.asmodeus.dialer.ui.components.GlassSurfaceRole
-import com.asmodeus.dialer.ui.components.GlassTier
 import com.asmodeus.dialer.ui.components.SimPickerDialog
 import com.asmodeus.dialer.ui.components.TactileCard
 import com.asmodeus.dialer.ui.components.TactileCardVariant
@@ -91,7 +89,6 @@ import com.asmodeus.dialer.ui.components.TactileFab
 import com.asmodeus.dialer.ui.components.TactileFabVariant
 import com.asmodeus.dialer.ui.components.TactileListCard
 import com.asmodeus.dialer.ui.components.TactileListIconButton
-import com.asmodeus.dialer.ui.components.liquidGlass
 import com.asmodeus.dialer.ui.components.tactileClickable
 import com.asmodeus.dialer.ui.theme.ClickTokens
 import com.asmodeus.dialer.ui.theme.GeistMonoFamily
@@ -225,7 +222,7 @@ fun CallNotesScreen(
             .map { it.key to it.value }
     }
 
-    Box(modifier = modifier.fillMaxSize()) {
+    Box(modifier = modifier.fillMaxSize().background(colors.background)) {
         LazyColumn(
             modifier = Modifier.fillMaxSize().hazeSource(headerHaze),
             contentPadding = PaddingValues(top = 166.dp, bottom = 168.dp),
@@ -487,12 +484,9 @@ fun CallNotesScreen(
                     .align(Alignment.BottomCenter)
                     .padding(bottom = 108.dp, start = 20.dp, end = 20.dp)
                     .height(44.dp)
-                    .liquidGlass(
-                        shape = RoundedCornerShape(ClickTokens.Radius.pill),
-                        tier = GlassTier.BLUR,
-                        role = GlassSurfaceRole.ELEVATED,
-                        hazeState = headerHaze,
-                    )
+                    .clip(RoundedCornerShape(ClickTokens.Radius.pill))
+                    .background(colors.surfaceElevated)
+                    .border(1.dp, colors.accent.copy(alpha = 0.55f), RoundedCornerShape(ClickTokens.Radius.pill))
                     .tactileClickable {
                         val restoreMe = undoNote
                         deletedUndoNote = null
@@ -759,11 +753,9 @@ private fun NoteActionChip(
     Row(
         modifier = modifier
             .height(40.dp)
-            .liquidGlass(
-                shape = RoundedCornerShape(ClickTokens.Radius.pill),
-                tier = GlassTier.SPECULAR,
-                role = GlassSurfaceRole.BUTTON,
-            )
+            .clip(RoundedCornerShape(ClickTokens.Radius.pill))
+            .background(colors.surfaceButton)
+            .border(1.dp, colors.surfaceButtonBorder, RoundedCornerShape(ClickTokens.Radius.pill))
             .tactileClickable(feedback = ClickTokens.Feedback.SNAP, onClick = onClick),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
@@ -910,11 +902,8 @@ fun CallNoteEditorDialog(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .liquidGlass(
-                                shape = RoundedCornerShape(20.dp),
-                                tier = GlassTier.SPECULAR,
-                                role = GlassSurfaceRole.RECESSED,
-                            )
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(colors.surfaceRecessed)
                             .padding(14.dp),
                     ) {
                         FlowRow(

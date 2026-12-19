@@ -81,7 +81,7 @@ fun RecentsScreen(
     val headerHaze = rememberHazeState()
     var simPickerTarget by remember { mutableStateOf<CallLogEntry?>(null) }
 
-    Box(modifier = modifier.fillMaxSize()) {
+    Box(modifier = modifier.fillMaxSize().background(colors.background)) {
         LazyColumn(
             modifier = Modifier.fillMaxSize().hazeSource(headerHaze),
             contentPadding = PaddingValues(

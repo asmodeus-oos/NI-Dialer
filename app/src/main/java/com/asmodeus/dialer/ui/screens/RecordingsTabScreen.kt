@@ -61,8 +61,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.asmodeus.dialer.data.ContactEntry
 import com.asmodeus.dialer.ui.components.ButtonInButton
 import com.asmodeus.dialer.ui.components.DialerHeader
-import com.asmodeus.dialer.ui.components.GlassSurfaceRole
-import com.asmodeus.dialer.ui.components.GlassTier
 import com.asmodeus.dialer.ui.components.TactileCard
 import com.asmodeus.dialer.ui.components.TactileCardVariant
 import com.asmodeus.dialer.ui.components.TactileFab
@@ -70,10 +68,7 @@ import com.asmodeus.dialer.ui.components.TactileFabVariant
 import com.asmodeus.dialer.ui.components.TactileListCard
 import com.asmodeus.dialer.ui.components.TactileListIconButton
 import com.asmodeus.dialer.ui.components.TactileSwitch
-import com.asmodeus.dialer.ui.components.liquidGlass
 import com.asmodeus.dialer.ui.components.tactileClickable
-import dev.chrisbanes.haze.hazeSource
-import dev.chrisbanes.haze.rememberHazeState
 import com.asmodeus.dialer.ui.theme.ClickTokens
 import com.asmodeus.dialer.ui.theme.GeistMonoFamily
 import com.asmodeus.dialer.ui.theme.LocalAppFont
@@ -137,8 +132,7 @@ fun RecordingsTabScreen(
         }
     }
 
-    val headerHazeState = rememberHazeState()
-    Box(modifier = modifier.fillMaxSize()) {
+    Column(modifier = modifier.fillMaxSize().background(colors.background)) {
         if (showRecorderSettings) {
             RecorderSettingsSubView(
                 state = state,
@@ -152,14 +146,18 @@ fun RecordingsTabScreen(
                 onToggleRecSelectedNumber = onToggleRecSelectedNumber,
                 onBack = { onShowRecorderSettingsChange(false) },
             )
-            return@Box
+            return@Column
         }
 
+        DialerHeader(
+            title = "NI-Rec",
+            onToggleTheme = onToggleTheme,
+            onOpenSettings = onOpenAppSettings,
+        )
+
         LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .hazeSource(headerHazeState),
-            contentPadding = PaddingValues(start = ClickTokens.Space.screenPad, end = ClickTokens.Space.screenPad, top = 112.dp, bottom = 156.dp),
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = ClickTokens.Space.screenPad, end = ClickTokens.Space.screenPad, top = 6.dp, bottom = 156.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             item(key = "daemon_hero") {
@@ -258,14 +256,6 @@ fun RecordingsTabScreen(
                 }
             }
         }
-
-        DialerHeader(
-            title = "NI-Rec",
-            onToggleTheme = onToggleTheme,
-            onOpenSettings = onOpenAppSettings,
-            blurSourceState = headerHazeState,
-            modifier = Modifier.align(Alignment.TopCenter),
-        )
     }
 }
 
@@ -470,11 +460,7 @@ private fun RecordingTactileRow(
                         .fillMaxWidth()
                         .height(6.dp)
                         .clip(CircleShape)
-                        .liquidGlass(
-                            shape = RoundedCornerShape(ClickTokens.Radius.pill),
-                            tier = GlassTier.SPECULAR,
-                            role = GlassSurfaceRole.RECESSED,
-                        ),
+                        .background(colors.surfaceRecessed),
                 ) {
                     Box(
                         modifier = Modifier
@@ -505,7 +491,7 @@ private fun RecorderSettingsSubView(
     val colors = LocalXColors.current
     val font = LocalAppFont.current
 
-    Column(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
+    Column(modifier = Modifier.fillMaxSize().background(colors.background).statusBarsPadding()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
