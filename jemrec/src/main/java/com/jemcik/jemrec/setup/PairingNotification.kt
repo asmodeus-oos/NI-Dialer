@@ -72,6 +72,7 @@ object PairingNotification {
                 NotificationManager.IMPORTANCE_HIGH,
             ).apply {
                 setSound(null, null)
+                enableVibration(false)
                 // Setup is a one-off. A badge left over from it would outlive
                 // the thing it was about.
                 setShowBadge(false)
@@ -79,7 +80,7 @@ object PairingNotification {
         )
 
         val builder = Notification.Builder(context, CHANNEL_ID)
-            .setContentTitle("JemRec — pairing")
+            .setContentTitle("NI-Rec — pairing")
             .setContentText(text ?: "Open the pairing dialog, then type the code here.")
             .setStyle(
                 Notification.BigTextStyle().bigText(
@@ -123,9 +124,13 @@ object PairingNotification {
     }
 
     fun show(context: Context, text: String? = null, withReply: Boolean = true) {
-        context.getSystemService(NotificationManager::class.java)
-            .notify(NOTIFICATION_ID, build(context, text, withReply))
-        Log.i(TAG, "pairing notification: shown")
+        try {
+            val nm = context.getSystemService(NotificationManager::class.java)
+            nm.notify(NOTIFICATION_ID, build(context, text, withReply))
+            Log.i(TAG, "pairing notification: shown")
+        } catch (t: Throwable) {
+            Log.e(TAG, "pairing notification failed", t)
+        }
     }
 
     fun update(context: Context, text: String, withReply: Boolean = true) =

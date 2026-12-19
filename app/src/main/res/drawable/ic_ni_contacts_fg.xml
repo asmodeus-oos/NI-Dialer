@@ -7,20 +7,20 @@
     <!-- Custom NI-Contacts Lawnicons-style single-weight geometric silhouette + index card frame -->
     <path
         android:fillColor="#00000000"
-        android:strokeColor="#FFFFFF"
+        android:strokeColor="@color/ni_icon_fg"
         android:strokeWidth="4.6"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:pathData="M54,34 A9.5,9.5 0 1,0 54,53 A9.5,9.5 0 1,0 54,34 Z" />
     <path
         android:fillColor="#00000000"
-        android:strokeColor="#FFFFFF"
+        android:strokeColor="@color/ni_icon_fg"
         android:strokeWidth="4.6"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:pathData="M34,74 C34,64.5 42.5,59 54,59 C65.5,59 74,64.5 74,74" />
     <!-- Precision NI Accent Index Dot -->
     <path
-        android:fillColor="#FF5500"
+        android:fillColor="@color/ni_icon_accent"
         android:pathData="M73,34 A4.5,4.5 0 1,0 73,43 A4.5,4.5 0 1,0 73,34 Z" />
 </vector>

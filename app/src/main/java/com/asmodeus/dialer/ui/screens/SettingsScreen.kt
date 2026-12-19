@@ -217,7 +217,6 @@ fun SettingsScreen(
                             }
                         }
                     }
-                    SettingsSwitchRow("Navbar Tab Labels", "Show text labels under bottom Liquid Glass dock icons", showNavLabels, onShowNavLabelsToggle)
                 }
             }
 

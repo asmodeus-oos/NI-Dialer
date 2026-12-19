@@ -285,7 +285,7 @@ internal class RecorderAndSetup(
         // So the notification is posted the moment pairing becomes the thing to
         // do, not when a button is pressed. By the time the user is standing in
         // Settings looking at six digits, the place to type them already exists.
-        if (step == SetupStep.NEEDS_PAIRING) {
+        if (step == SetupStep.NEEDS_PAIRING || (state.value.pairingLost && step != SetupStep.READY)) {
             PairingNotification.show(app)
         } else {
             PairingNotification.dismiss(app)
@@ -421,7 +421,8 @@ internal class RecorderAndSetup(
      * Settings. The shade is a system surface, so it does not disturb the
      * dialog at all - measured.
      */
-    fun startPairingNotification() = actions.run(Action.PAIR_FROM_SHADE) {
+    fun startPairingNotification() {
+        // Post directly outside actions.run(...) so a busy setup check can NEVER drop the pairing card
         PairingNotification.show(app)
         log.say("check your notifications - you can type the code there")
     }

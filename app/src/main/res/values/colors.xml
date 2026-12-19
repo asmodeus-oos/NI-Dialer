@@ -12,4 +12,8 @@
     <!-- Splash background matches Material3 surface (light) -->
     <color name="splash_bg">#FFFBFE</color>
     <color name="ghost_accent">#FF7B5CFF</color>
+    <!-- Light Mode adaptive icon palette (Warm Champagne) -->
+    <color name="ni_icon_bg">#FAF6F2</color>
+    <color name="ni_icon_fg">#121212</color>
+    <color name="ni_icon_accent">#FF5500</color>
 </resources>

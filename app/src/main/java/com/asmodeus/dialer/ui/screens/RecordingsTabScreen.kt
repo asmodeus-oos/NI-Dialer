@@ -1,6 +1,7 @@
 package com.asmodeus.dialer.ui.screens
 
 import android.content.Intent
+import android.net.Uri
 import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -272,6 +273,10 @@ private fun DaemonStatusHeroCard(
     val statusTitle = when {
         isReady -> "NI-Rec Engine Active"
         state.step == SetupStep.READY -> "NI-Rec Paused"
+        state.step == SetupStep.NEEDS_PERMISSIONS -> "Grant NI-Rec Permissions"
+        state.step == SetupStep.NEEDS_DEBUGGING_CHOICE -> "USB & Wireless Debugging"
+        state.step == SetupStep.NEEDS_KEEP_PAIRED_CHOICE -> "Keep Pairing Active"
+        state.step == SetupStep.NEEDS_BACKGROUND_CHOICE -> "Allow Background Run"
         state.step == SetupStep.NEEDS_PAIRING -> "Pair Wireless Debugging"
         state.step == SetupStep.NEEDS_DEVELOPER_OPTIONS -> "Enable Developer Options"
         state.step == SetupStep.NEEDS_CONNECTION -> "Finish Connecting"
@@ -281,8 +286,14 @@ private fun DaemonStatusHeroCard(
     val statusSub = when {
         isReady -> "BOTH SIDES · AUTO-RECORD · ${state.recordings.size} CALLS"
         state.step == SetupStep.READY -> "TAP RESUME TO ACTIVATE CALL RECORDING"
+        state.step == SetupStep.NEEDS_PERMISSIONS -> "NOTIFICATIONS & AUDIO NEEDED FOR NI-REC"
+        state.step == SetupStep.NEEDS_DEBUGGING_CHOICE -> "KEEP ADB DEBUGGING VISIBLE FOR LOOPBACK"
+        state.step == SetupStep.NEEDS_KEEP_PAIRED_CHOICE -> "PREVENT 7-DAY WIRELESS PAIRING TIMEOUT"
+        state.step == SetupStep.NEEDS_BACKGROUND_CHOICE -> "LET NI-REC SURVIVE SCREEN-OFF"
         state.step == SetupStep.NEEDS_PAIRING -> "ONE-TIME 6-DIGIT LOOPBACK PAIRING · NO ROOT"
         state.step == SetupStep.NEEDS_DEVELOPER_OPTIONS -> "ENABLE USB + WIRELESS DEBUGGING IN SETTINGS"
+        state.step == SetupStep.NEEDS_CONNECTION -> "TURN ON WIRELESS DEBUGGING & RECONNECT"
+        state.step == SetupStep.FINISHING -> "GRANTING CAPTURE & STARTING ENGINE"
         else -> "STEP: ${state.step.name.replace('_', ' ')}"
     }
 
@@ -315,20 +326,39 @@ private fun DaemonStatusHeroCard(
 
             if (!isReady) {
                 val cta: Pair<String, () -> Unit> = when (state.step) {
+                    SetupStep.NEEDS_PERMISSIONS -> "Open App Permissions" to {
+                        runCatching {
+                            context.startActivity(
+                                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}"))
+                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            )
+                        }
+                        vm.refreshSetup()
+                    }
+                    SetupStep.NEEDS_DEBUGGING_CHOICE -> "Continue NI-Rec Setup" to {
+                        vm.setHideDebugNotification(false)
+                        vm.refreshSetup()
+                    }
+                    SetupStep.NEEDS_KEEP_PAIRED_CHOICE -> "Keep Pairing & Continue" to {
+                        vm.setKeepPaired(true)
+                        vm.refreshSetup()
+                    }
+                    SetupStep.NEEDS_BACKGROUND_CHOICE -> "Continue NI-Rec Setup" to {
+                        vm.confirmBackgroundChoice()
+                        vm.refreshSetup()
+                    }
                     SetupStep.NEEDS_DEVELOPER_OPTIONS -> "Open Developer Options" to {
                         runCatching { context.startActivity(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                         vm.confirmDeveloperOptions()
                     }
                     SetupStep.NEEDS_PAIRING -> "Start Pairing Notification" to {
-                        vm.startPairingNotification()
+                        vm.showPairingNotification()
                         runCatching { context.startActivity(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                     }
                     SetupStep.NEEDS_CONNECTION -> "Reconnect NI-Rec Engine" to { vm.reconnect() }
+                    SetupStep.FINISHING -> "Retry Starting Engine" to { vm.retryFinish() }
                     SetupStep.READY -> "Resume NI-Rec Engine" to { vm.bootstrapDaemon() }
-                    else -> "Continue NI-Rec Setup" to {
-                        vm.confirmBackgroundChoice()
-                        vm.refreshSetup()
-                    }
+                    SetupStep.CHECKING -> "Refresh NI-Rec Status" to { vm.refreshSetup() }
                 }
                 ButtonInButton(
                     text = cta.first,
@@ -599,9 +629,21 @@ private fun RecorderSettingsSubView(
                 TactileCard(variant = TactileCardVariant.Standard, modifier = Modifier.fillMaxWidth()) {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
                         Text("MAINTENANCE & PAIRING", fontFamily = GeistMonoFamily, color = colors.textSecondary, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.7.sp)
+                        val ctx = LocalContext.current
                         ButtonInButton(
                             text = "Re-Pair Wireless Debugging",
-                            onClick = { vm.pairAgain() },
+                            onClick = {
+                                // Show pairing notification synchronously FIRST so it can never be dropped
+                                vm.showPairingNotification()
+                                vm.pairAgain()
+                                runCatching {
+                                    ctx.startActivity(
+                                        Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)
+                                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                    )
+                                }
+                                onBack()
+                            },
                             outerColor = colors.surfaceButton,
                             discColor = colors.accent,
                             textColor = colors.textPrimary,
