@@ -69,9 +69,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.graphics.Shape
 import com.asmodeus.dialer.ui.theme.ClickFx
 import com.asmodeus.dialer.ui.theme.ClickTokens
+import com.asmodeus.dialer.ui.theme.LiquidGlassMode
 import com.asmodeus.dialer.ui.theme.LocalAppFont
+import com.asmodeus.dialer.ui.theme.LocalLiquidGlassMode
 import com.asmodeus.dialer.ui.theme.LocalSoundsEnabled
 import com.asmodeus.dialer.ui.theme.LocalVibrationStrength
 import com.asmodeus.dialer.ui.theme.LocalXColors
@@ -86,6 +89,176 @@ import kotlinx.coroutines.withContext
 import java.text.BreakIterator
 
 val LocalAppHazeState = compositionLocalOf<HazeState?> { null }
+
+enum class GlassTier { NONE, SPECULAR, BLUR }
+enum class GlassSurfaceRole { CARD, ELEVATED, BUTTON, RECESSED, ACCENT, DANGER }
+
+@Composable
+fun Modifier.liquidGlass(
+    shape: Shape,
+    tier: GlassTier = GlassTier.SPECULAR,
+    role: GlassSurfaceRole = GlassSurfaceRole.CARD,
+    hazeState: HazeState? = LocalAppHazeState.current,
+    blurRadius: Dp = 20.dp,
+    noiseFactor: Float = 0.03f,
+    borderWidth: Dp = 1.dp,
+    overrideFill: Color = Color.Unspecified,
+): Modifier {
+    val colors = LocalXColors.current
+    val mode = LocalLiquidGlassMode.current
+    if (mode == LiquidGlassMode.OFF || tier == GlassTier.NONE) {
+        val solidBg = when {
+            overrideFill != Color.Unspecified -> overrideFill
+            role == GlassSurfaceRole.ACCENT -> colors.accent
+            role == GlassSurfaceRole.DANGER -> colors.dangerRed
+            role == GlassSurfaceRole.RECESSED -> colors.surfaceRecessed
+            role == GlassSurfaceRole.BUTTON -> if (colors.isDark) colors.surfaceButton else Color.White
+            role == GlassSurfaceRole.ELEVATED -> colors.surfaceElevated
+            else -> colors.surface
+        }
+        val solidBorder = when (role) {
+            GlassSurfaceRole.ACCENT -> colors.accent.copy(alpha = 0.5f)
+            GlassSurfaceRole.DANGER -> colors.dangerRed.copy(alpha = 0.5f)
+            GlassSurfaceRole.BUTTON -> colors.surfaceButtonBorder
+            else -> colors.glassRimSide
+        }
+        return this
+            .clip(shape)
+            .background(solidBg)
+            .border(borderWidth, solidBorder, shape)
+    }
+
+    val isSubtle = mode == LiquidGlassMode.SUBTLE
+    val alphaScale = if (isSubtle) 1.18f else 1.0f
+    val useBlur = tier == GlassTier.BLUR && hazeState != null
+
+    val fillColor = if (overrideFill != Color.Unspecified) {
+        overrideFill
+    } else when (role) {
+        GlassSurfaceRole.ACCENT -> colors.accent.copy(
+            alpha = ((if (useBlur) (if (colors.isDark) 0.52f else 0.58f) else (if (colors.isDark) 0.72f else 0.80f)) * alphaScale).coerceAtMost(0.96f)
+        )
+        GlassSurfaceRole.DANGER -> colors.dangerRed.copy(
+            alpha = ((if (useBlur) 0.58f else 0.76f) * alphaScale).coerceAtMost(0.96f)
+        )
+        GlassSurfaceRole.ELEVATED -> if (useBlur) {
+            colors.glassVeil.copy(alpha = (colors.glassVeil.alpha * alphaScale).coerceAtMost(0.92f))
+        } else {
+            colors.glassButtonFill.copy(alpha = (colors.glassButtonFill.alpha * alphaScale).coerceAtMost(0.96f))
+        }
+        GlassSurfaceRole.BUTTON -> if (useBlur) {
+            (if (colors.isDark) Color(0x6614181E) else Color(0x78F4F5F7)).let { it.copy(alpha = (it.alpha * alphaScale).coerceAtMost(0.92f)) }
+        } else {
+            colors.glassButtonFill.copy(alpha = (colors.glassButtonFill.alpha * alphaScale).coerceAtMost(0.96f))
+        }
+        GlassSurfaceRole.RECESSED -> colors.glassRecessedFill.copy(
+            alpha = (colors.glassRecessedFill.alpha * alphaScale).coerceAtMost(0.94f)
+        )
+        GlassSurfaceRole.CARD -> if (useBlur) {
+            colors.glassVeil.copy(alpha = (colors.glassVeil.alpha * alphaScale).coerceAtMost(0.92f))
+        } else {
+            colors.glassCardFill.copy(alpha = (colors.glassCardFill.alpha * alphaScale).coerceAtMost(0.96f))
+        }
+    }
+
+    val blurStyle = if (useBlur) {
+        val targetBlur = if (isSubtle) blurRadius * 0.65f else blurRadius
+        remember(colors.isDark, targetBlur, noiseFactor) {
+            HazeBlurStyle {
+                blurEnabled(true)
+                blurRadius(targetBlur)
+                noiseFactor(noiseFactor)
+                backgroundColor(colors.glassBlurBg)
+            }
+        }
+    } else null
+
+    val topSheen = when (role) {
+        GlassSurfaceRole.ACCENT, GlassSurfaceRole.DANGER -> Color.White.copy(alpha = if (colors.isDark) 0.22f else 0.28f)
+        GlassSurfaceRole.RECESSED -> Color.Transparent
+        else -> if (colors.isDark) Color(0x18FFFFFF) else Color(0x40FFFFFF)
+    }
+
+    val rimTop = when (role) {
+        GlassSurfaceRole.ACCENT, GlassSurfaceRole.DANGER -> Color.White.copy(alpha = if (colors.isDark) 0.42f else 0.56f)
+        GlassSurfaceRole.RECESSED -> colors.glassRimSide
+        else -> colors.glassRimTop
+    }
+    val rimBottom = when (role) {
+        GlassSurfaceRole.ACCENT, GlassSurfaceRole.DANGER -> Color.White.copy(alpha = 0.14f)
+        else -> colors.glassRimSide
+    }
+
+    return this
+        .clip(shape)
+        .then(
+            if (useBlur && blurStyle != null && hazeState != null) {
+                Modifier.hazeBlur(input = HazeInput.Sources(hazeState), style = blurStyle)
+            } else Modifier
+        )
+        .background(fillColor)
+        .then(
+            if (topSheen != Color.Transparent) {
+                Modifier.background(
+                    Brush.verticalGradient(listOf(topSheen, Color.Transparent))
+                )
+            } else Modifier
+        )
+        .border(borderWidth, Brush.verticalGradient(listOf(rimTop, rimBottom)), shape)
+}
+
+@Composable
+fun LiquidGlassBackdrop(
+    modifier: Modifier = Modifier,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    val colors = LocalXColors.current
+    val mode = LocalLiquidGlassMode.current
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(colors.background),
+    ) {
+        if (mode != LiquidGlassMode.OFF) {
+            val accentAlpha = when {
+                mode == LiquidGlassMode.SUBTLE -> if (colors.isDark) 0.10f else 0.08f
+                colors.isDark -> 0.18f
+                else -> 0.14f
+            }
+            val coolAlpha = when {
+                mode == LiquidGlassMode.SUBTLE -> if (colors.isDark) 0.08f else 0.06f
+                colors.isDark -> 0.14f
+                else -> 0.10f
+            }
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                val w = size.width
+                val h = size.height
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(colors.accent.copy(alpha = accentAlpha), Color.Transparent),
+                        center = Offset(w * 0.88f, h * 0.08f),
+                        radius = w * 0.92f,
+                    ),
+                    radius = w * 0.92f,
+                    center = Offset(w * 0.88f, h * 0.08f),
+                )
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            (if (colors.isDark) Color(0xFF4F7CFF) else Color(0xFFD9C7B5)).copy(alpha = coolAlpha),
+                            Color.Transparent,
+                        ),
+                        center = Offset(w * 0.10f, h * 0.86f),
+                        radius = w * 0.85f,
+                    ),
+                    radius = w * 0.85f,
+                    center = Offset(w * 0.10f, h * 0.86f),
+                )
+            }
+        }
+        content()
+    }
+}
 
 /**
  * Byte-budgeted LruCache (maxMemory / 16) with inSampleSize downsampling at target px
@@ -229,7 +402,6 @@ fun TactileListCard(
     onClick: (() -> Unit)? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val colors = LocalXColors.current
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
     val vibStrength = LocalVibrationStrength.current
@@ -238,9 +410,11 @@ fun TactileListCard(
 
     Box(
         modifier = modifier
-            .clip(shape)
-            .background(colors.surface)
-            .border(1.dp, colors.glassRimSide, shape)
+            .liquidGlass(
+                shape = shape,
+                tier = GlassTier.SPECULAR,
+                role = GlassSurfaceRole.CARD,
+            )
             .then(
                 if (onClick != null) {
                     Modifier.clickable(
@@ -259,7 +433,7 @@ fun TactileListCard(
 }
 
 /**
- * Zero-jank lightweight circular button for inside LazyColumn rows
+ * Zero-jank lightweight circular glass button for inside LazyColumn rows
  * (no idle animateFloatAsState / collectIsPressedAsState per scrolling row!).
  */
 @Composable
@@ -271,17 +445,15 @@ fun TactileListIconButton(
     contentDescription: String? = null,
     icon: @Composable () -> Unit,
 ) {
-    val colors = LocalXColors.current
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
     val vibStrength = LocalVibrationStrength.current
     val soundsOn = LocalSoundsEnabled.current
-    val bg = when (variant) {
-        TactileFabVariant.Accent -> colors.accent
-        TactileFabVariant.Surface -> colors.surfaceButton
-        TactileFabVariant.Danger -> colors.dangerRed
+    val role = when (variant) {
+        TactileFabVariant.Accent -> GlassSurfaceRole.ACCENT
+        TactileFabVariant.Surface -> GlassSurfaceRole.BUTTON
+        TactileFabVariant.Danger -> GlassSurfaceRole.DANGER
     }
-    val borderColor = if (variant == TactileFabVariant.Surface) colors.surfaceButtonBorder else Color.White.copy(alpha = 0.25f)
 
     Box(
         modifier = modifier
@@ -300,9 +472,11 @@ fun TactileListIconButton(
         Box(
             modifier = Modifier
                 .size(size)
-                .clip(CircleShape)
-                .background(bg)
-                .border(1.dp, borderColor, CircleShape),
+                .liquidGlass(
+                    shape = CircleShape,
+                    tier = GlassTier.SPECULAR,
+                    role = role,
+                ),
             contentAlignment = Alignment.Center,
         ) {
             icon()
@@ -321,21 +495,30 @@ fun TactileCard(
     },
     backgroundColor: Color = Color.Unspecified,
     contentPadding: Dp = ClickTokens.Space.cardInner,
+    useBlur: Boolean = (variant == TactileCardVariant.Hero),
     onClick: (() -> Unit)? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val colors = LocalXColors.current
+    val glassMode = LocalLiquidGlassMode.current
+    val hazeState = LocalAppHazeState.current
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
     val vibStrength = LocalVibrationStrength.current
     val soundsOn = LocalSoundsEnabled.current
-    val resolvedBg = if (backgroundColor != Color.Unspecified) backgroundColor else when (variant) {
-        TactileCardVariant.Recessed -> colors.surfaceRecessed
-        TactileCardVariant.Hero -> colors.surfaceElevated
-        TactileCardVariant.Standard -> colors.surface
-    }
     val shape = remember(cornerRadius) { RoundedCornerShape(cornerRadius) }
+    val role = when (variant) {
+        TactileCardVariant.Recessed -> GlassSurfaceRole.RECESSED
+        TactileCardVariant.Hero -> GlassSurfaceRole.ELEVATED
+        TactileCardVariant.Standard -> GlassSurfaceRole.CARD
+    }
+    val tier = when {
+        glassMode == LiquidGlassMode.OFF -> GlassTier.NONE
+        useBlur && hazeState != null -> GlassTier.BLUR
+        else -> GlassTier.SPECULAR
+    }
     val elevation = when {
+        glassMode != LiquidGlassMode.OFF -> 0.dp
         variant == TactileCardVariant.Recessed -> 0.dp
         colors.isDark -> 3.dp
         else -> 5.dp
@@ -349,8 +532,13 @@ fun TactileCard(
                     Modifier.shadow(elevation, shape, clip = false, ambientColor = shadowSpot, spotColor = shadowSpot)
                 } else Modifier
             )
-            .clip(shape)
-            .background(resolvedBg)
+            .liquidGlass(
+                shape = shape,
+                tier = tier,
+                role = role,
+                hazeState = hazeState,
+                overrideFill = backgroundColor,
+            )
             .then(
                 if (onClick != null) {
                     Modifier.clickable(
@@ -362,15 +550,6 @@ fun TactileCard(
                         onClick()
                     }
                 } else Modifier
-            )
-            .border(
-                width = 1.dp,
-                brush = if (variant == TactileCardVariant.Recessed) {
-                    Brush.verticalGradient(listOf(colors.glassRimSide, colors.glassRimSide))
-                } else {
-                    Brush.verticalGradient(listOf(colors.glassRimTop, colors.glassRimSide))
-                },
-                shape = shape,
             )
             .padding(contentPadding),
         content = content,
@@ -432,21 +611,12 @@ fun TactileFab(
     val vibStrength = LocalVibrationStrength.current
     val soundsOn = LocalSoundsEnabled.current
 
-    val bg = when (variant) {
-        TactileFabVariant.Accent -> if (enabled) colors.accent else colors.surfaceRecessed
-        TactileFabVariant.Surface -> if (colors.isDark) colors.surfaceButton else Color.White
-        TactileFabVariant.Danger -> colors.dangerRed
+    val role = when (variant) {
+        TactileFabVariant.Accent -> if (enabled) GlassSurfaceRole.ACCENT else GlassSurfaceRole.RECESSED
+        TactileFabVariant.Surface -> GlassSurfaceRole.BUTTON
+        TactileFabVariant.Danger -> GlassSurfaceRole.DANGER
     }
-    val borderBrush = when (variant) {
-        TactileFabVariant.Surface -> Brush.verticalGradient(
-            if (colors.isDark) listOf(Color(0x30FFFFFF), Color(0x16FFFFFF))
-            else listOf(Color(0x18000000), Color(0x12000000))
-        )
-        else -> Brush.verticalGradient(
-            if (colors.isDark) listOf(Color(0x66FFFFFF), Color(0x20FFFFFF))
-            else listOf(Color(0x88FFFFFF), Color(0x24FFFFFF))
-        )
-    }
+    val tier = if (useLiquidGlass && enabled && hazeState != null) GlassTier.BLUR else GlassTier.SPECULAR
 
     val interactions = remember { MutableInteractionSource() }
     val pressed by interactions.collectIsPressedAsState()
@@ -455,23 +625,6 @@ fun TactileFab(
         animationSpec = ClickTokens.Motion.crispSpring,
         label = "tactileFabScale",
     )
-
-    val applyGlass = useLiquidGlass && enabled && hazeState != null
-    val fabBlurStyle = if (applyGlass) {
-        remember(colors.isDark) {
-            HazeBlurStyle {
-                blurEnabled(true)
-                blurRadius(10.dp)
-                noiseFactor(0.02f)
-                backgroundColor(if (colors.isDark) Color(0xFF14181E) else Color(0xFFF2F3F5))
-            }
-        }
-    } else null
-    val fabFrostTint = when (variant) {
-        TactileFabVariant.Accent -> colors.accent.copy(alpha = if (colors.isDark) 0.52f else 0.58f)
-        TactileFabVariant.Danger -> colors.dangerRed.copy(alpha = 0.58f)
-        TactileFabVariant.Surface -> if (colors.isDark) Color(0x6614181E) else Color(0x58F4F5F7)
-    }
 
     Box(
         modifier = modifier
@@ -492,17 +645,14 @@ fun TactileFab(
             modifier = Modifier
                 .size(size)
                 .scale(scale)
-                .clip(CircleShape)
-                .then(
-                    if (applyGlass && fabBlurStyle != null) {
-                        Modifier
-                            .hazeBlur(input = HazeInput.Sources(hazeState), style = fabBlurStyle)
-                            .background(fabFrostTint)
-                    } else {
-                        Modifier.background(bg)
-                    }
-                )
-                .border(1.dp, borderBrush, CircleShape),
+                .liquidGlass(
+                    shape = CircleShape,
+                    tier = tier,
+                    role = role,
+                    hazeState = hazeState,
+                    blurRadius = 10.dp,
+                    noiseFactor = 0.02f,
+                ),
             contentAlignment = Alignment.Center,
         ) {
             icon()
@@ -522,7 +672,7 @@ fun TactileSwitch(
     val vibStrength = LocalVibrationStrength.current
     val soundsOn = LocalSoundsEnabled.current
     val trackColor by animateColorAsState(
-        targetValue = if (checked) colors.accent else colors.surfaceButton,
+        targetValue = if (checked) colors.accent.copy(alpha = 0.82f) else colors.glassRecessedFill,
         label = "switchTrack",
     )
     val thumbOffset by animateDpAsState(
@@ -535,9 +685,12 @@ fun TactileSwitch(
         modifier = modifier
             .width(52.dp)
             .height(30.dp)
-            .clip(CircleShape)
-            .background(trackColor)
-            .border(1.dp, if (checked) colors.accent else colors.surfaceButtonBorder, CircleShape)
+            .liquidGlass(
+                shape = CircleShape,
+                tier = GlassTier.SPECULAR,
+                role = if (checked) GlassSurfaceRole.ACCENT else GlassSurfaceRole.RECESSED,
+                overrideFill = trackColor,
+            )
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -554,8 +707,8 @@ fun TactileSwitch(
                 .offset(x = thumbOffset)
                 .size(24.dp)
                 .clip(CircleShape)
-                .background(Color.White)
-                .border(0.5.dp, Color.Black.copy(alpha = 0.12f), CircleShape),
+                .background(Brush.verticalGradient(listOf(Color.White, Color(0xFFEAECEF))))
+                .border(0.75.dp, Color.White.copy(alpha = 0.8f), CircleShape),
         )
     }
 }
@@ -580,18 +733,21 @@ fun ButtonInButton(
     val scope = rememberCoroutineScope()
     val scale = remember { Animatable(1f) }
 
-    val resolvedOuter = if (outerColor != Color.Unspecified) outerColor else colors.surfaceButton
     val resolvedDisc = if (discColor != Color.Unspecified) discColor else colors.accent
     val resolvedText = if (textColor != Color.Unspecified) textColor else colors.textPrimary
+    val pillShape = remember { RoundedCornerShape(ClickTokens.Radius.pill) }
 
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(ClickTokens.Component.buttonHeight)
             .scale(scale.value)
-            .clip(RoundedCornerShape(ClickTokens.Radius.pill))
-            .background(resolvedOuter)
-            .border(1.dp, colors.surfaceButtonBorder, RoundedCornerShape(ClickTokens.Radius.pill))
+            .liquidGlass(
+                shape = pillShape,
+                tier = GlassTier.SPECULAR,
+                role = GlassSurfaceRole.BUTTON,
+                overrideFill = outerColor,
+            )
             .pointerInput(enabled) {
                 if (!enabled) return@pointerInput
                 detectTapGestures(
@@ -645,26 +801,29 @@ fun DialerHeader(
 ) {
     val colors = LocalXColors.current
     val font = LocalAppFont.current
-    val headerBlurStyle = if (blurSourceState != null) {
-        remember(colors.isDark) {
+    val glassMode = LocalLiquidGlassMode.current
+    val useBlur = blurSourceState != null && glassMode != LiquidGlassMode.OFF
+    val headerBlurStyle = if (useBlur) {
+        val r = if (glassMode == LiquidGlassMode.SUBTLE) 13.dp else 20.dp
+        remember(colors.isDark, r) {
             HazeBlurStyle {
                 blurEnabled(true)
-                blurRadius(20.dp)
+                blurRadius(r)
                 noiseFactor(0.03f)
-                backgroundColor(if (colors.isDark) Color(0xFF000000) else Color(0xFFFAF6F2))
+                backgroundColor(colors.glassBlurBg)
             }
         }
     } else null
     val headerVeil = when {
-        blurSourceState == null -> colors.background
-        colors.isDark -> Color(0x8814181E)
-        else -> Color(0x78F4F5F7)
+        !useBlur -> colors.background
+        glassMode == LiquidGlassMode.SUBTLE -> colors.glassVeil.copy(alpha = (colors.glassVeil.alpha * 1.18f).coerceAtMost(0.92f))
+        else -> colors.glassVeil
     }
     Column(
         modifier = modifier
             .fillMaxWidth()
             .then(
-                if (blurSourceState != null && headerBlurStyle != null) {
+                if (useBlur && blurSourceState != null && headerBlurStyle != null) {
                     Modifier.hazeBlur(input = HazeInput.Sources(blurSourceState), style = headerBlurStyle)
                 } else Modifier
             )

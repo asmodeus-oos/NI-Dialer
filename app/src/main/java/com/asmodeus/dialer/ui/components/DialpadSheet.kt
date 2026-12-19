@@ -85,17 +85,19 @@ fun DialpadSheet(
     val soundsOn = LocalSoundsEnabled.current
     val dtmfOn = LocalDialpadTonesEnabled.current
     val sheetShape = remember { RoundedCornerShape(ClickTokens.Radius.hero) }
-    val shadowSpot = Color.Black.copy(alpha = if (colors.isDark) 0.60f else 0.18f)
 
     Column(
         modifier = modifier
             .fillMaxWidth()
             .navigationBarsPadding()
             .padding(horizontal = 12.dp, vertical = 10.dp)
-            .shadow(14.dp, sheetShape, clip = false, ambientColor = shadowSpot, spotColor = shadowSpot)
-            .clip(sheetShape)
-            .background(colors.surfaceElevated)
-            .border(1.dp, Brush.verticalGradient(listOf(colors.glassRimTop, colors.glassRimSide)), sheetShape)
+            .liquidGlass(
+                shape = sheetShape,
+                tier = GlassTier.BLUR,
+                role = GlassSurfaceRole.CARD,
+                blurRadius = 22.dp,
+                noiseFactor = 0.03f,
+            )
             .padding(horizontal = 16.dp, vertical = 14.dp),
     ) {
         if (matches.isNotEmpty()) {
@@ -168,9 +170,11 @@ fun DialpadSheet(
                 Box(
                     modifier = Modifier
                         .size(38.dp)
-                        .clip(CircleShape)
-                        .background(colors.surfaceButton)
-                        .border(1.dp, colors.surfaceButtonBorder, CircleShape)
+                        .liquidGlass(
+                            shape = CircleShape,
+                            tier = GlassTier.SPECULAR,
+                            role = GlassSurfaceRole.BUTTON,
+                        )
                         .combinedClickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null,
@@ -241,7 +245,7 @@ fun DialpadSheet(
                 text = "Call",
                 onClick = { if (digits.isNotBlank()) onCall(digits, activeSimIndex) },
                 enabled = digits.isNotBlank(),
-                outerColor = colors.surfaceButton,
+                outerColor = Color.Unspecified,
                 discColor = colors.accent,
                 textColor = colors.textPrimary,
                 innerGlyph = { Icon(Icons.Filled.Call, contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(20.dp)) },

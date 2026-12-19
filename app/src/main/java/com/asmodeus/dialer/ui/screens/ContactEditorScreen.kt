@@ -120,7 +120,6 @@ fun ContactEditorScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(colors.background)
             .statusBarsPadding()
             .navigationBarsPadding()
             .imePadding(),
@@ -398,7 +397,7 @@ fun ContactEditorScreen(
                                     modifier = Modifier
                                         .weight(1f)
                                         .clip(RoundedCornerShape(ClickTokens.Radius.pill))
-                                        .background(colors.surface)
+                                        .background(colors.glassButtonFill)
                                         .tactileClickable { confirmDelete = false }
                                         .padding(vertical = 10.dp),
                                     contentAlignment = Alignment.Center,
@@ -442,7 +441,7 @@ private fun EditorInputField(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(ClickTokens.Radius.sub))
-            .background(colors.surfaceRecessed)
+            .background(colors.glassRecessedFill)
             .border(1.dp, colors.surfaceButtonBorder, RoundedCornerShape(ClickTokens.Radius.sub))
             .padding(horizontal = 14.dp, vertical = 12.dp),
     ) {

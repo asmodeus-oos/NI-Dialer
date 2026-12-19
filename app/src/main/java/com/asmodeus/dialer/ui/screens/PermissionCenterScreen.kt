@@ -130,7 +130,6 @@ fun PermissionCenterScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(colors.background)
             .statusBarsPadding()
             .navigationBarsPadding(),
     ) {

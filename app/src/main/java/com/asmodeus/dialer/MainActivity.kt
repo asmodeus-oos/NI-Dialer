@@ -43,6 +43,7 @@ import com.asmodeus.dialer.telephony.CallNotificationManager
 import com.asmodeus.dialer.ui.components.DialerTab
 import com.asmodeus.dialer.ui.components.DialpadSheet
 import com.asmodeus.dialer.ui.components.FloatingPillNavBar
+import com.asmodeus.dialer.ui.components.LiquidGlassBackdrop
 import com.asmodeus.dialer.ui.components.LocalAppHazeState
 import com.asmodeus.dialer.ui.components.MmiUssdDialog
 import com.asmodeus.dialer.ui.components.isMmiOrUssdCode
@@ -108,6 +109,7 @@ class MainActivity : ComponentActivity() {
                 vibrationStrength = state.vibrationStrength,
                 soundsEnabled = state.soundsEnabled,
                 dialpadTonesEnabled = state.dialpadTonesEnabled,
+                liquidGlassMode = state.liquidGlassMode,
             ) {
                 AsmodeusDialerRoot(
                     viewModel = viewModel,
@@ -300,7 +302,7 @@ private fun AsmodeusDialerRoot(
     }
 
     CompositionLocalProvider(LocalAppHazeState provides hazeState) {
-    Box(modifier = Modifier.fillMaxSize()) {
+    LiquidGlassBackdrop(modifier = Modifier.fillMaxSize()) {
         when {
             showPermissionCenter -> PermissionCenterScreen(
                 summary = permissionSummary,
@@ -324,6 +326,7 @@ private fun AsmodeusDialerRoot(
                 customFontName = state.customFontName,
                 fontScale = state.fontScale,
                 showNavLabels = state.showNavLabels,
+                liquidGlassMode = state.liquidGlassMode,
                 vibrationStrength = state.vibrationStrength,
                 soundsEnabled = state.soundsEnabled,
                 dialpadTonesEnabled = state.dialpadTonesEnabled,
@@ -342,6 +345,7 @@ private fun AsmodeusDialerRoot(
                 onImportFont = viewModel::importCustomFont,
                 onFontScaleChange = viewModel::setFontScale,
                 onShowNavLabelsToggle = viewModel::setShowNavLabels,
+                onLiquidGlassModeChange = viewModel::setLiquidGlassMode,
                 onVibrationStrengthChange = viewModel::setVibrationStrength,
                 onSoundsToggle = viewModel::setSoundsEnabled,
                 onDialpadTonesToggle = viewModel::setDialpadTonesEnabled,

@@ -306,8 +306,8 @@ fun MmiUssdDialog(
                             .weight(1f)
                             .height(44.dp)
                             .clip(RoundedCornerShape(ClickTokens.Radius.pill))
-                            .background(colors.surfaceButton)
-                            .border(1.dp, colors.surfaceButtonBorder, RoundedCornerShape(ClickTokens.Radius.pill))
+                            .background(colors.glassButtonFill)
+                            .border(1.dp, colors.glassRimTop, RoundedCornerShape(ClickTokens.Radius.pill))
                             .tactileClickable {
                                 val lastReply = messages.lastOrNull { !it.outgoing }?.text ?: initialCode
                                 val cm = appContext.getSystemService(ClipboardManager::class.java)

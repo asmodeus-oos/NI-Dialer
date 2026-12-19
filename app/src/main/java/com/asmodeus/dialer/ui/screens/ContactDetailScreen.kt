@@ -88,7 +88,6 @@ fun ContactDetailScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(colors.background)
             .statusBarsPadding(),
     ) {
         // Top Action Header
