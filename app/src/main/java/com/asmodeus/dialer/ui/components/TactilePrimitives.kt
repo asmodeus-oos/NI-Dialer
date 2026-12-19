@@ -213,51 +213,12 @@ fun LiquidGlassBackdrop(
     content: @Composable BoxScope.() -> Unit,
 ) {
     val colors = LocalXColors.current
-    val mode = LocalLiquidGlassMode.current
     Box(
         modifier = modifier
             .fillMaxSize()
             .background(colors.background),
-    ) {
-        if (mode != LiquidGlassMode.OFF && !colors.isDark) {
-            val accentAlpha = when {
-                mode == LiquidGlassMode.SUBTLE -> if (colors.isDark) 0.10f else 0.08f
-                colors.isDark -> 0.18f
-                else -> 0.14f
-            }
-            val coolAlpha = when {
-                mode == LiquidGlassMode.SUBTLE -> if (colors.isDark) 0.08f else 0.06f
-                colors.isDark -> 0.14f
-                else -> 0.10f
-            }
-            Canvas(modifier = Modifier.fillMaxSize()) {
-                val w = size.width
-                val h = size.height
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        colors = listOf(colors.accent.copy(alpha = accentAlpha), Color.Transparent),
-                        center = Offset(w * 0.88f, h * 0.08f),
-                        radius = w * 0.92f,
-                    ),
-                    radius = w * 0.92f,
-                    center = Offset(w * 0.88f, h * 0.08f),
-                )
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        colors = listOf(
-                            (if (colors.isDark) Color(0xFF4F7CFF) else Color(0xFFD9C7B5)).copy(alpha = coolAlpha),
-                            Color.Transparent,
-                        ),
-                        center = Offset(w * 0.10f, h * 0.86f),
-                        radius = w * 0.85f,
-                    ),
-                    radius = w * 0.85f,
-                    center = Offset(w * 0.10f, h * 0.86f),
-                )
-            }
-        }
-        content()
-    }
+        content = content,
+    )
 }
 
 /**
